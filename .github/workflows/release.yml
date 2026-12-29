@@ -32,11 +32,14 @@ jobs:
       - name: Publish
         run: |
           VERSION="$(node -p "require('./package.json').version")"
+          # dist-tag from the version: X.Y.Z -> latest; X.Y.Z-alpha|beta|rc.N -> alpha|beta|rc;
+          # any other prerelease -> beta. Build metadata (+...) is ignored.
+          PRE="${VERSION%%+*}"
           TAG=latest
-          if [[ "$VERSION" == *-* ]]; then
-            TAG="${VERSION#*-}"; TAG="${TAG%%.*}"
-            # npm rejects semver-like tags (1.0.0-0 -> "0"); a prerelease never takes latest
-            if [[ ! "$TAG" =~ ^[a-z][a-z0-9-]*$ || "$TAG" == latest ]]; then TAG=beta; fi
+          if [[ "$PRE" == *-* ]]; then
+            PRE="${PRE#*-}"; PRE="${PRE%%.*}"
+            case "$PRE" in alpha|beta|rc) TAG="$PRE" ;; *) TAG=beta ;; esac
           fi
+          echo "Publishing $VERSION with dist-tag $TAG"
           # Authenticates via OIDC (Trusted Publishing); provenance is attached automatically
-          npm publish --tag "$TAG"
+          npm publish --tag "$TAG" --access public

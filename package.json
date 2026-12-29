@@ -11,8 +11,7 @@
     "visual testing"
   ],
   "publishConfig": {
-    "access": "public",
-    "tag": "latest"
+    "access": "public"
   },
   "main": "index.js",
   "types": "types/index.d.ts",
