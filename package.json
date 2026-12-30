@@ -1,7 +1,7 @@
 {
   "name": "@percy/cypress",
   "description": "Cypress client library for visual testing with Percy",
-  "version": "3.1.10-beta.1",
+  "version": "3.1.10-beta.2",
   "license": "MIT",
   "author": "Perceptual Inc.",
   "repository": "https://github.com/percy/percy-cypress",
@@ -11,8 +11,7 @@
     "visual testing"
   ],
   "publishConfig": {
-    "access": "public",
-    "tag": "latest"
+    "access": "public"
   },
   "main": "index.js",
   "types": "types/index.d.ts",

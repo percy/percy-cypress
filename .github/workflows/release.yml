@@ -8,6 +8,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
+      id-token: write # npm Trusted Publishing (OIDC)
       contents: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -17,6 +18,25 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           cache: 'yarn'
       - run: yarn
-      - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Trusted Publishing needs npm 11 (Node >= 22.14); install/build above keep Node 20
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted Publishing needs npm >= 11.5.1; don't rely on the version bundled with Node
+      - name: Update npm
+        run: |
+          npm install -g npm@^11.5.1
+          npm --version
+      # npm 11 rejects prereleases without an explicit tag; the dist-tag is derived from the version below
+      - name: Publish
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG=latest
+          if [[ "$VERSION" == *-* ]]; then
+            TAG="${VERSION#*-}"; TAG="${TAG%%.*}"
+            # npm rejects semver-like tags (1.0.0-0 -> "0"); a prerelease never takes latest
+            if [[ ! "$TAG" =~ ^[a-z][a-z0-9-]*$ || "$TAG" == latest ]]; then TAG=beta; fi
+          fi
+          # Authenticates via OIDC (Trusted Publishing); provenance is attached automatically
+          npm publish --tag "$TAG"
