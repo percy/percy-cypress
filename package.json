@@ -21,6 +21,9 @@
     "env-utils.js",
     "types/index.d.ts"
   ],
+  "engines": {
+    "node": ">=24.5.0"
+  },
   "scripts": {
     "lint": "eslint --ignore-path .gitignore .",
     "test": "percy exec --testing -- cypress run",
@@ -29,17 +32,14 @@
     "test:types": "tsd"
   },
   "dependencies": {
-    "@percy/sdk-utils": "1.32.3-beta.1"
-  },
-  "resolutions": {
-    "@percy/sdk-utils": "1.32.3-beta.1"
+    "@percy/sdk-utils": "^1.33.2"
   },
   "peerDependencies": {
     "cypress": ">=3"
   },
   "devDependencies": {
     "@cypress/code-coverage": "^3.14.7",
-    "@percy/cli": "1.31.14",
+    "@percy/cli": "1.33.2",
     "babel-loader": "^10.0.0",
     "babel-plugin-istanbul": "^7.0.1",
     "cypress": "^15.10.0",

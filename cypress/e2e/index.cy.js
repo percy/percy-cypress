@@ -240,6 +240,15 @@ describe('percySnapshot', () => {
       .should('include', 'Snapshot found: Snapshot 2');
   });
 
+  it('posts snapshots when the CLI version is 2.x', () => {
+    cy.then(() => helpers.test('version', '2.0.0'));
+
+    cy.percySnapshot('Snapshot 1');
+
+    cy.then(() => helpers.get('logs'))
+      .should('include', 'Snapshot found: Snapshot 1');
+  });
+
   it('works with with only options passed', () => {
     cy.percySnapshot({ enableJavascript: true });
 
